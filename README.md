@@ -10,6 +10,7 @@
   <img alt="Swiss Ephemeris" src="https://img.shields.io/badge/Positions-Swiss%20Ephemeris-0B7285?style=for-the-badge">
   <img alt="Python 3.9 or later" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
   <a href="https://github.com/abhishakec/vedic-astrologer/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/abhishakec/vedic-astrologer/ci.yml?branch=main&style=for-the-badge&logo=github&logoColor=white&label=CI"></a>
+  <a href="https://github.com/abhishakec/vedic-astrologer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/abhishakec/vedic-astrologer?style=for-the-badge&logo=github&logoColor=white&label=Release&color=C2255C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-2E844A?style=for-the-badge"></a>
 </p>
 
@@ -93,7 +94,9 @@ git clone https://github.com/abhishakec/vedic-astrologer.git ~/.claude/skills/ve
 pip install -r ~/.claude/skills/vedic-astrologer/requirements.txt
 ```
 
-In the Claude app, add the skill file from your skills settings.
+In the Claude app, download `vedic-astrologer.skill` from the [latest release](https://github.com/abhishakec/vedic-astrologer/releases/latest) and add it as a skill.
+
+**Updating:** run `npx skills update`, or `git -C ~/.claude/skills/vedic-astrologer pull` if you cloned it. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ### 2. Ask your agent
 
