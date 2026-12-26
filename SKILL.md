@@ -1,11 +1,11 @@
 ---
 name: vedic-astrologer
-description: Builds an interactive Hindu Vedic astrology (Jyotish) dashboard from birth details, for one person, a couple or a family. Use it whenever someone gives a birth date, time and place and wants a kundli, birth chart, horoscope, career, money, marriage or health forecast, dasha, Sade Sati, Guna Milan or compatibility score, risks and remedies, good dates, or a five-year timeline, even if they only say "do my chart", "read my stars" or "make the same astrology page for my friend". Calculates everything first and states hard periods plainly.
+description: Builds an interactive Hindu Vedic astrology (Jyotish) dashboard from birth details, for one person, a couple or a family. Use it whenever someone gives a birth date, time and place and wants a kundli, birth chart, horoscope, career, money, marriage or health forecast, dasha, Sade Sati, Guna Milan or compatibility score, risks and remedies, good dates, or a forecast for the coming years (five by default, up to ten on request), even if they only say "do my chart", "read my stars" or "make the same astrology page for my friend". Calculates everything first and states hard periods plainly.
 ---
 
 # Vedic astrologer
 
-Turns birth details into one self-contained web page: today, five-year timeline, risks, birth chart, career, money, life, guidance and a past-events test for each person, plus good dates and an about page. A couple also gets a Together tab.
+Turns birth details into one self-contained web page: today, a month-by-month timeline, risks, birth chart, career, money, life, guidance and a past-events test for each person, plus good dates and an about page. A couple also gets a Together tab.
 
 Three things matter more than anything else here:
 
@@ -31,6 +31,14 @@ Set `"couple": true` only when two people are partners or are considering it. On
 
 For anyone under 18, build no page about marriage, money or career, and give no risk levels: a frightening forecast can shape how a child is treated. Offer the birth chart, temperament and learning style in the chat instead, using the engine's facts.
 
+### How long the timeline runs
+
+Five years is the default, not a rule. Use the length the person asks for, from 1 to 10 years: "next year", "the next decade", "until 2034". If they do not say, use five and mention in your reply that they can ask for a shorter or longer one. Do not hold up the work to ask.
+
+Set `"years": 10`, or `"end_year": 2034` when they name a year, but not both. The first year is the current one, or next year if today is in December. Whole years only, so round "18 months" up to 2. Ten years is the limit, because further out the page gets hard to read and the detail means less. If they ask for more, build ten, tell them why, and point to the life chapters on the Chart page for the longer view.
+
+Scores keep the same meaning at every length. 50 is always the person's average over the first five years, so a month scores the same on a 1-year and a 10-year page. A longer page is not a surer one: say that the far years rest on the same traditional rules and deserve less weight in real plans.
+
 ## 2. Run the engine
 
 ```bash
@@ -40,6 +48,7 @@ python3 scripts/engine.py people.json out/
 
 ```json
 {"couple": true,
+ "years": 5,
  "places": [{"name": "London", "lat": 51.5074, "lon": -0.1278}],
  "people": [
   {"name": "Asha", "full": "Asha Example", "pronoun": "she", "date": "1990-04-05", "time": "14:20",
@@ -48,9 +57,9 @@ python3 scripts/engine.py people.json out/
    "place": "Jaipur, India", "lat": 26.9124, "lon": 75.7873, "tz": "Asia/Kolkata"}]}
 ```
 
-`places` is where they live now, current home first. For couples the marriage score takes bride and groom from the pronouns. For same-sex couples it counts from the first person, so mention that the traditional tables assume a bride and groom (`"koota_role": "bride"` on the first person counts it the other way). Optional: `title`, `start_year`, `today` (defaults to the real date).
+`places` is where they live now, current home first. For couples the marriage score takes bride and groom from the pronouns. For same-sex couples it counts from the first person, so mention that the traditional tables assume a bride and groom (`"koota_role": "bride"` on the first person counts it the other way). Optional: `years` or `end_year` (see above), `title`, `start_year` (this year or earlier), `today` (defaults to the real date).
 
-It takes about 10 seconds and writes:
+It takes about 10 seconds for five years, longer for more, and writes:
 
 - `facts.md`: read all of it before writing anything. It is long for two or more people, so read it in parts, not in one print. Act on any WARNING line.
 - `content.draft.json`: calculated parts filled in, prose marked `TODO`.
@@ -67,7 +76,7 @@ How to write it:
 - Leave the engine's `s` (warning signs) and `g` (protections) lists as they are. They set the High, Medium or Low label by rule, and editing them would change the verdict.
 - In `RISKS.sum`, lead with the worst. If five of seven areas are High, say that.
 - When an area is Low risk at birth but has several severe months, say both in its `l` line. The birth label alone would mislead.
-- Keep pages consistent. The career page must not praise a month that the risk page calls severe for career.
+- Keep pages consistent. Write about the length on the page: never say "the five years" on a page that covers ten. The career page must not praise a month that the risk page calls severe for career.
 - Money, health and legal points are preparation, not advice: savings, check-ups, reading contracts. Never name an investment, a diagnosis or a medicine.
 - Never predict death, lifespan, infertility, miscarriage, a specific illness, or that a marriage will end. The method cannot support those claims and they do real harm. You may say an area is under strain and give the rule behind it.
 - Remedies are optional, free or cheap, and never replace care. Warn against anyone selling fear.

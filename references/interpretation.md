@@ -78,4 +78,4 @@ Out of 36. Under 18 is below the usual pass mark, 18 to 24 is fair, 25 to 32 goo
 
 ## How the scores work
 
-Each day adds the current chapter, phase and sub-phase lords (by the areas they rule, occupy and look at), planet transits counted from the Moon, Ashtakavarga points, Vedic aspects, Sade Sati and the daily star. The result is scaled so that 50 is that person's own five-year average. The rules are traditional. The weights are a judgement, which is why the risk windows are re-run 100 times with the weights and the birth time shaken.
+Each day adds the current chapter, phase and sub-phase lords (by the areas they rule, occupy and look at), planet transits counted from the Moon, Ashtakavarga points, Vedic aspects, Sade Sati and the daily star. The result is scaled so that 50 is that person's own average over the first five years, whatever the length of the timeline. The rules are traditional. The weights are a judgement, which is why the risk windows are re-run 100 times with the weights and the birth time shaken.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: longer-timeline
+expected_outcome: |
+  One page covering 2027 to 2036, with a row for each year and no text that calls it a five-year forecast.

@@ -5,7 +5,7 @@ FAIL: a month called severe scores 25 or more in every area the sentence names. 
 import sys, json, re
 A=[x for x in sys.argv[1:] if not x.startswith('--')]
 if len(A)!=2: sys.exit(__doc__)
-D=json.load(open(A[0])); C=json.load(open(A[1])); Y0=D['cfg']['y0']; MO='January February March April May June July August September October November December'.split(); MR='|'.join(MO)
+D=json.load(open(A[0])); C=json.load(open(A[1])); Y0=D['cfg']['y0']; MN=D['cfg'].get('n',5)*12; MO='January February March April May June July August September October November December'.split(); MR='|'.join(MO)
 KEY=dict(career=r'career|work\b|job',love=r'\blove|marriage|partner|relationship',money=r'money|saving|income|cost',well=r'health|energy|body',family=r'family|home',calm=r'peace of mind|\bmind\b|mood',clash=r'dispute|accident|argument')
 NAME=dict(well='health',calm='peace of mind',clash='disputes'); Q=dict(career=0,love=1,money=2,well=3)
 def sc(p,k): return [m[Q[k]] for m in D['data']['P'][p]['months']] if k in Q else D['data']['P'][p]['x'][k]
@@ -20,7 +20,7 @@ def months(t):
     if i+1<len(r) and re.fullmatch(r'\s*to\s*',t[r[i][2]:r[i+1][1]]):
       a,b=r[i][0],r[i+1][0]; a-=12*(a>b); o|=set(range(a,b+1)); i+=2
     else: o.add(r[i][0]); i+=1
-  return sorted(x for x in o if 0<=x<60)
+  return sorted(x for x in o if 0<=x<MN)
 fails=n=0
 def walk(x,path,p,area):
   global fails,n

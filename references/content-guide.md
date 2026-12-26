@@ -4,14 +4,14 @@
 
 | Key | Shape | Notes |
 |---|---|---|
-| `YR.a` | 5 labels of 2 to 4 words | One per year. Couples also have `YR.t` |
-| `STORY.a` | 20 rows, one per quarter: `[title, text, do this, go easy on]` | Use 28 rows for 12 months then quarters, or 60 for every month. Mention real dates: phase changes, sign changes, birthdays |
-| `BIO.a.lead` | One or two short sentences | The five years in a breath, hard part included |
+| `YR.a` | One label per year, 2 to 4 words | The draft has the right number. Couples also have `YR.t` |
+| `STORY.a` | Rows of `[title, text, do this, go easy on]` | The draft gives one per quarter, or one per half-year above 7 years. You may also use 12 months then quarters, or every month. `build.py` lists the counts it accepts. Mention real dates: phase changes, sign changes, birthdays |
+| `BIO.a.lead` | One or two short sentences | The whole timeline in a breath, hard part included |
 | `BIO.a.big` | Rising, Moon, Sun rows | Third item is one sentence |
 | `BIO.a.rashi`, `.nav` | 2 or 3 sentences each | Main chart, then inner chart |
 | `BIO.a.car`, `.wea` | `[planet, role, where, text, verdict]` | The verdict must match the State column. A planet hidden by the Sun or pressed by Saturn is not simply "Good" |
 | `BIO.a.ph`, `.now` | Phases with dates | Dates are prefilled |
-| `CAREER.a` | `sum`, `y` (5 rows `[title, text, best months, watch]`), `fit`, `how` | |
+| `CAREER.a` | `sum`, `y` (one row per year: `[title, text, best months, watch]`), `fit`, `how` | |
 | `WEALTH.a` | `sum`, `y`, `wind` (unexpected money), `rem` (habits) | No investment picks |
 | `LIFE.a` | Rows `[heading, text]` | Health, love, one theme special to this chart, inner life |
 | `GUIDE.a` | `wear`, `gem`, `man`, `act` | `wear` is prefilled. Rows `[stone, status, why]`, `[mantra, why and weekday]`, dated actions |
@@ -44,5 +44,5 @@
 - `guna`, `mars`: what the score does and does not cover, and Mangal without scaremongering.
 - `toA`, `toM`: `[area, text]`, what the other person changes, written to the reader as "you".
 - `both`: four things they create together, at least one of them a difficulty.
-- `key`: rows `[dates in words, title, text, best move, type, first index, last index]`. Type is `up`, `turn` or `down`. The index counts months from January of the start year: 0 is that January, 59 the last December.
+- `key`: rows `[dates in words, title, text, best move, type, first index, last index]`. Type is `up`, `turn` or `down`. The index counts months from January of the start year: 0 is that January, and the last December is 12 times the number of years, minus 1 (59 for five years).
 - `plan`: about six habits.

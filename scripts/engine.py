@@ -204,21 +204,28 @@ def main(cfgf,outd):
   if couple and len(ppl)!=2: sys.exit('"couple": true needs exactly two people')
   if not 1<=len(ppl)<=4: sys.exit('One to four people per dashboard')
   os.makedirs(outd,exist_ok=True); td=D.date.fromisoformat(cfg['today']) if cfg.get('today') else D.date.today()
-  Y0=cfg.get('start_year') or td.year+(td.month>=11); d0=D.date(Y0-1,12,1); nd=(D.date(Y0+4,12,31)-d0).days+1; J=s.julday(Y0-1,12,1,12); SK=[sky(J+i) for i in range(nd)]
+  Y0=cfg.get('start_year') or td.year+(td.month==12)
+  if cfg.get('end_year') and cfg.get('years'): sys.exit('Give years or end_year, not both')
+  YN=cfg['end_year']-Y0+1 if cfg.get('end_year') else cfg.get('years',5)
+  if not isinstance(YN,int) or isinstance(YN,bool) or not 1<=YN<=10: sys.exit(f'The timeline can be 1 to 10 whole years, not {YN}')
+  if not D.date(Y0-1,12,1)<=td<=D.date(Y0+YN-1,12,31): sys.exit(f'The Today page needs today ({td}) inside the timeline, which is {Y0} to {Y0+YN-1}. Start this year or earlier and use end_year to reach further')
+  # scores always use the same five-year baseline, so a month reads the same on a 1-year and a 10-year page
+  MN=YN*12; SP=max(YN,5); BM=60; BT=f'{Y0} to {Y0+4}'; PER=f'{Y0} to {Y0+YN-1}' if YN>1 else str(Y0)
+  d0=D.date(Y0-1,12,1); nd=(D.date(Y0+SP-1,12,31)-d0).days+1; ndo=(D.date(Y0+YN-1,12,31)-d0).days+1; ndb=(D.date(Y0+4,12,31)-d0).days+1; J=s.julday(Y0-1,12,1,12); SK=[sky(J+i) for i in range(nd)]
   ecl=[]
   for fn in(s.sol_eclipse_when_glob,s.lun_eclipse_when):
     q=s.julday(Y0,1,1)
     while 1:
       r,tm=fn(q,s.FLG_MOSEPH); y,mo,dd,_=s.revjul(tm[0])
-      if y>Y0+4: break
+      if y>Y0+YN-1: break
       ecl.append(str(D.date(y,mo,dd))); q=tm[0]+5
-  mids=[sky(s.julday(Y0+i//12,i%12+1,15,12)) for i in range(60)]
+  mids=[sky(s.julday(Y0+i//12,i%12+1,15,12)) for i in range(MN)]
   OUT=dict(ecl=sorted(ecl),pos=[[round(x[p],1) for p in('Mars','Jupiter','Saturn','Rahu')] for x in mids],P={},risk={})
-  OUT['sky']=''.join(e3(round(x['Sun']*100)%36000)+e3(round(x['Moon']*100)%36000)+''.join(e2(int(x[p]*10)%3600) for p in('Mercury','Venus','Mars','Jupiter','Saturn','Rahu')) for x in SK)
-  nm=lambda i:f'{MO[i%12]} {Y0+i//12}'; FA=[]; W=FA.append; W(f'# Facts, {Y0} to {Y0+4}\nScores: 50 is that person\'s own five-year average. Everything here is calculated. Do not state a date or placement that is not in this file.\n')
+  OUT['sky']=''.join(e3(round(x['Sun']*100)%36000)+e3(round(x['Moon']*100)%36000)+''.join(e2(int(x[p]*10)%3600) for p in('Mercury','Venus','Mars','Jupiter','Saturn','Rahu')) for x in SK[:ndo])
+  nm=lambda i:f'{MO[i%12]} {Y0+i//12}'; FA=[]; W=FA.append; W(f'# Facts, {PER}\nScores: 50 is that person\'s own average for {BT}, whatever the length of the timeline. Everything here is calculated. Do not state a date or placement that is not in this file.\n')
   ids='amcd'; C={}; CF=[]; MM={}; DR=dict(YR={},STORY={},BIO={},CAREER={},WEALTH={},LIFE={},GUIDE={},LCH={},PAST={},RISKS={})
   ing=[];last={}
-  for i in range(nd):
+  for i in range(ndo):
     for p in('Jupiter','Saturn','Rahu'):
       z=int(SK[i][p]//30)
       if last.get(p) not in(None,z): # exact moment of the sign change, by bisection
@@ -232,10 +239,10 @@ def main(cfgf,outd):
   for k,pp in zip(ids,ppl):
     jd,tzn=birth(pp); la,lo=pp['lat'],pp['lon']; AR,AH,KAR=SET1; o=Chart(jd,la,lo); C[k]=o; N=natal(o); by,bm,bd=map(int,pp['date'].split('-'))
     if td.year-by-((td.month,td.day)<(bm,bd))<18: print(f"NOTE {pp['name']} is under 18. See the children section in SKILL.md.")
-    R=[o.score(J+i,x) for i,x in enumerate(SK)]; mainr=[r[0] for r in R[31:]]
+    R=[o.score(J+i,x) for i,x in enumerate(SK)]; mainr=[r[0] for r in R[31:ndb]]
     mn=[st.mean(r[q] for r in mainr) for q in range(5)]; sd=st.pstdev([r[q]-mn[q] for r in mainr for q in range(5)]); g=lambda v,q:round(50+45*math.tanh((v-mn[q])/(1.45*sd)))
     code=lambda w,n,slow=None:['%s|%s|%d'%(p,'g' if v>0 else 'b',h) for (p,h),v in sorted(w.items(),key=lambda i:-abs(i[1])) if not slow or p in slow][:n]
-    dc=[code(r[1],3) for r in R]; IC=sorted({x for c in dc for x in c})
+    dc=[code(r[1],3) for r in R[:ndo]]; IC=sorted({x for c in dc for x in c})
     rows=[''.join(e2(g(v,q)) for q,v in enumerate(r[0]))+e2(round((x['Moon']-x['Sun'])%360)%360)+'0'+''.join(e2(IC.index(z)) for z in c) for x,r,c in zip(SK,R,dc)]
     mon=defaultdict(list); mw=defaultdict(lambda:defaultdict(float))
     for i,r in enumerate(R):
@@ -243,7 +250,7 @@ def main(cfgf,outd):
       if d.year>=Y0:
         mon[d.year,d.month].append([g(v,q) for q,v in enumerate(r[0])])
         for a,v in r[1].items(): mw[d.year,d.month][a]+=v
-    M=[[round(st.mean(x[q] for x in v)) for q in range(5)] for v in mon.values()]; MM[k]=M; slow=('Jupiter','Saturn','Rahu','Ketu','Mars')
+    M=[[round(st.mean(x[q] for x in v)) for q in range(5)] for v in mon.values()][:MN]; MM[k]=M; slow=('Jupiter','Saturn','Rahu','Ketu','Mars')
     pb=max(1950,by+1); pm=defaultdict(list); pw=defaultdict(lambda:defaultdict(float)); d=D.date(pb,1,1)
     while d<d0:
       j=s.julday(d.year,d.month,d.day,12); r=o.score(j,sky(j)); pm[d.year,d.month].append([g(v,q) for q,v in enumerate(r[0])])
@@ -252,7 +259,7 @@ def main(cfgf,outd):
     ad=[]; pd=[]
     for t,a,b,c in o.das:
       if not ad or ad[-1][1:]!=[a,b]: ad.append([dt(t),a,b])
-      if f'{Y0-1}-06-01'<dt(t)<f'{Y0+5}-01-01': pd.append([dt(t),a,b,c])
+      if f'{Y0-1}-06-01'<dt(t)<f'{Y0+YN}-01-01': pd.append([dt(t),a,b,c])
     md=[x for i,x in enumerate(ad) if not i or x[1]!=ad[i-1][1]]; yr=lambda q:int(q[:4])+(int(q[5:7])-1)/12
     # birth time sensitivity
     def edge(f,sgn):
@@ -261,37 +268,38 @@ def main(cfgf,outd):
     li=lambda x:int(x//30); e1,l1,e2_,l2=edge(li,-1),edge(li,1),edge(nav,-1),edge(nav,1); mv=o.c['Moon'][0]; per=(positions(jd+1/1440,la,lo)['Moon'][0]-mv)/(40/3)*Y[o.nk%9]*365.25
     mt=lambda v,w:[f'{v} minute{"s" if v>1 else ""} {w}'] if v else []; word=lambda a,b:' or '.join(mt(a,'earlier')+mt(b,'later')) or 'more than an hour either way'
     sens=(f'Main chart changes {word(e1,l1)}, so check the birth time. ' if min(e1 or 99,l1 or 99)<=15 else 'Main chart safe. ')+(f'Inner chart changes {word(e2_,l2)}. ' if e2_ or l2 else '')+f'Each minute moves chapter dates by about {max(1,round(per))} day{"s" if round(per)>1 else ""}.'
-    OUT['P'][k]=dict(days=''.join(rows),ic=IC,months=M,inf=[code(w,4,slow) for w in mw.values()],sid={p:[round(v[0],1),int(v[0]//30),nav(v[0]),int(v[1])] for p,v in o.c.items()},pm=''.join(e2(round(st.mean(x[q] for x in v))) for v in pm.values() for q in range(5)),pb=pb,
-      pi=[code(w,3,('Jupiter','Saturn','Rahu','Ketu')) for w in pw.values()],ad=[x for x in ad if x[0]<f'{Y0+23}'],pd=pd,sav=[o.sav[(o.lag+i)%12] for i in range(12)],ch=[[yr(x[0]),CH[x[1]]] for x in md],sens=sens)
+    OUT['P'][k]=dict(days=''.join(rows),ic=IC,months=M,inf=[code(w,4,slow) for w in mw.values()][:MN],sid={p:[round(v[0],1),int(v[0]//30),nav(v[0]),int(v[1])] for p,v in o.c.items()},pm=''.join(e2(round(st.mean(x[q] for x in v))) for v in pm.values() for q in range(5)),pb=pb,
+      pi=[code(w,3,('Jupiter','Saturn','Rahu','Ketu')) for w in pw.values()],ad=[x for x in ad if x[0]<f'{Y0+YN+18}'],pd=pd,sav=[o.sav[(o.lag+i)%12] for i in range(12)],ch=[[yr(x[0]),CH[x[1]]] for x in md],sens=sens)
     # risk windows: 100 runs with birth time and rule weights shaken
     HIT={}; dd=[i for i in range(31,nd,3)]
     global WT,NATURE; W0,N0=WT,NATURE
     for S_ in(SET1,SET2):
-      AR,AH,KAR=S_; tot=[[0]*60 for _ in range(5)]
+      AR,AH,KAR=S_; tot=[[0]*MN for _ in range(5)]
       for _ in range(RUNS):
         jt=jd+random.gauss(0,3)/1440; WT={p:v*random.uniform(.7,1.3) for p,v in W0.items()}; NATURE={p:v*random.uniform(.7,1.3) for p,v in N0.items()}; c=Chart(jt,la,lo); w=random.uniform(.7,1.3); c.vec={p:[x*w for x in v] for p,v in c.vec.items()}; mm=defaultdict(list)
         for i in dd: q=d0+D.timedelta(i); mm[(q.year-Y0)*12+q.month-1].append(c.score(J+i,SK[i])[0])
         for q in range(5):
-          m=[st.mean(v[q] for v in mm[i]) for i in range(60)]
-          for i in sorted(range(60),key=lambda i:m[i])[:15]: tot[q][i]+=100/RUNS
+          m=[st.mean(v[q] for v in mm[i]) for i in range(SP*12)]; cut=sorted(m[:BM])[14] # hardest quarter of the baseline
+          for i in range(MN):
+            if m[i]<=cut: tot[q][i]+=100/RUNS
       for q,a in enumerate(AR):
         if a not in('growth','kids') and a not in HIT: HIT[a]=[round(x) for x in tot[q]]
     WT,NATURE=W0,N0; AR,AH,KAR=SET2; o2=Chart(jd,la,lo); R2=[o2.score(J+i,SK[i])[0] for i in range(31,nd)]
-    m2=[st.mean(v[q] for v in R2) for q in range(5)]; s2=st.pstdev([v[q]-m2[q] for v in R2 for q in range(5)]); q2=defaultdict(list)
+    RB=R2[:ndb-31]; m2=[st.mean(v[q] for v in RB) for q in range(5)]; s2=st.pstdev([v[q]-m2[q] for v in RB for q in range(5)]); q2=defaultdict(list)
     for i,v in enumerate(R2): q=d0+D.timedelta(31+i); q2[(q.year-Y0)*12+q.month-1].append(v)
-    XS={a:[round(st.mean(50+45*math.tanh((v[q]-m2[q])/(1.45*s2)) for v in q2[i])) for i in range(60)] for q,a in enumerate(SET2[0]) if a in('family','calm','clash')}; OUT['P'][k]['x']=XS
+    XS={a:[round(st.mean(50+45*math.tanh((v[q]-m2[q])/(1.45*s2)) for v in q2[i])) for i in range(MN)] for q,a in enumerate(SET2[0]) if a in('family','calm','clash')}; OUT['P'][k]['x']=XS
     SCO={**{a:[v[q] for v in M] for q,a in enumerate(SET1[0])},**XS}
     AR,AH,KAR=SET1; OUT['risk'][k]={a:HIT[a] for a,*_ in AREAS}
     SI=signs(o,N)
     # ---- facts ----
     n=pp['name']; now=next(x for x in reversed(ad) if x[0]<=str(td)); 
-    W(f"\n## {n} ({'he' if pp.get('pronoun')=='he' else 'she' if pp.get('pronoun')=='she' else pp.get('pronoun','they')})\nBorn {nice(pp['date'])}, {pp['time']}, {pp['place']}. {tzn} Age {td.year-by-((td.month,td.day)<(bm,bd))}. Turns {', '.join(f'{y-by} in {MO[bm-1]} {y}' for y in range(Y0,Y0+5))}.\nBirth time check: {sens}\n")
+    W(f"\n## {n} ({'he' if pp.get('pronoun')=='he' else 'she' if pp.get('pronoun')=='she' else pp.get('pronoun','they')})\nBorn {nice(pp['date'])}, {pp['time']}, {pp['place']}. {tzn} Age {td.year-by-((td.month,td.day)<(bm,bd))}. Turns {', '.join(f'{y-by} in {MO[bm-1]} {y}' for y in range(Y0,Y0+YN))}.\nBirth time check: {sens}\n")
     W(f"Rising {SG[o.lag]}, Moon {SG[o.ms]} (star {NK[o.nk]}, part {int(mv/(10/3))%4+1}), Sun {SG[o.z['Sun']]}. Inner chart (Navamsa) rising {SG[nav(o.c['Asc'][0])]}.\n\n| Planet | Sign | Area it sits in | Areas it rules | State | Inner chart |\n|---|---|---|---|---|---|")
     for p in SEV+['Rahu','Ketu']:
       q=N[p]; W(f"| {p} | {SG[o.z[p]]} | {o.H[p]} {HN[o.H[p]-1]} | {', '.join(f'{h} {HN[h-1]}' for h in sorted(o.own.get(p,[]))) or '-'} | {', '.join([x for x,b in(('at its strongest',q['exalt']),('at its weakest',q['deb']),('own sign',q['own']),('hidden by Sun',q['comb'])) if b]+(['with '+' '.join(q['with_'])] if q['with_'] else [])+(['seen by '+' '.join(q['seen'])] if q['seen'] else [])) or '-'} | {SG[nav(o.c[p][0])]} {q['d9']} |")
     W('\nStrength points by area (28 is average): '+', '.join(f'{h+1} {HN[h]} {o.sav[(o.lag+h)%12]}' for h in range(12)))
     W('\nLife chapters: '+'; '.join(f'{x[1]} "{CH[x[1]]}" from {x[0]}' for x in md)+f'. Now: {now[1]} chapter, {now[2]} phase.')
-    W('Phases in range: '+'; '.join(f'{x[2]} from {x[0]}' for x in ad if f'{Y0-2}'<x[0]<f'{Y0+5}'))
+    W('Phases in range: '+'; '.join(f'{x[2]} from {x[0]}' for x in ad if f'{Y0-2}'<x[0]<f'{Y0+YN}'))
     W('Sub-phases: '+'; '.join(f'{x[0]} {x[2]}/{x[3]}' for x in pd))
     on=(int(SK[0]['Saturn']//30)-o.ms)%12+1 in(12,1,2); ss=[f"{'inside it' if on else 'outside it'} on {d0}"]
     for d,p,z in ing:
@@ -304,7 +312,7 @@ def main(cfgf,outd):
     for i,v in enumerate(M): W(f"| {nm(i)} | {' | '.join(map(str,v))} | {round(st.mean(v))} | {XS['family'][i]} | {XS['calm'][i]} | {XS['clash'][i]} | {'/'.join(o.at(s.julday(Y0+i//12,i%12+1,15))[1:])} |")
     TOP={}
     for q,a in enumerate(SET1[0]):
-      z=sorted(range(60),key=lambda i:-M[i][q]); TOP[a]=(sorted(z[:6]),sorted(z[-6:])); W(f"\n{a}: best {', '.join(map(nm,TOP[a][0]))}. Lowest {', '.join(map(nm,TOP[a][1]))}. Year averages {', '.join(f'{Y0+y} {round(st.mean(m[q] for m in M[y*12:y*12+12]))}' for y in range(5))}.")
+      z=sorted(range(MN),key=lambda i:-M[i][q]); tn=max(3,min(6,MN//8)); TOP[a]=(sorted(z[:tn]),sorted(z[-tn:])); W(f"\n{a}: best {', '.join(map(nm,TOP[a][0]))}. Lowest {', '.join(map(nm,TOP[a][1]))}. Year averages {', '.join(f'{Y0+y} {round(st.mean(m[q] for m in M[y*12:y*12+12]))}' for y in range(YN))}.")
     PMV=[[round(st.mean(x[q] for x in v)) for q in range(5)] for v in pm.values()]; PK=list(pm); adult=max(0,(by+16-pb)*12)
     def runs(sc,n,low):
       z=sorted((sum(sc[i:i+4])/4*(1 if low else -1),i) for i in range(adult,len(sc)-3)); u=[]
@@ -319,30 +327,31 @@ def main(cfgf,outd):
     W('\nRisk windows (percent of 100 shaken runs in which the month stayed in that area\'s hardest quarter, 65 or more, plus any month scoring under 25):')
     for a,*_ in AREAS:
       h=HIT[a]; w=[]; i=0
-      while i<60:
+      while i<MN:
         if h[i]>=65 or SCO[a][i]<25:
           j=i
-          while j<59 and (h[j+1]>=65 or SCO[a][j+1]<25): j+=1
+          while j<MN-1 and (h[j+1]>=65 or SCO[a][j+1]<25): j+=1
           w.append(f"{nm(i)}{' to '+nm(j) if j>i else ''} (steady {round(st.mean(h[i:j+1]))}, lowest score {min(SCO[a][i:j+1])}{' SEVERE' if min(SCO[a][i:j+1])<25 else ''})"); i=j
         i+=1
       lv=len(SI[a][0])-len(SI[a][1]); W(f"- {a}: birth chart level {'High' if lv>1 else 'Medium' if lv==1 else 'Low'} ({len(SI[a][0])} warning signs, {len(SI[a][1])} protections), months scoring under 25: {sum(x<25 for x in SCO[a])}. {'; '.join(w)}")
-    ov=[(sum(HIT[a][i]>=80 for a,*_ in AREAS),i) for i in range(60)]; W('Months with 3 or more areas under pressure: '+', '.join(f"{nm(i)} ({', '.join(a for a,*_ in AREAS if HIT[a][i]>=80)})" for c,i in ov if c>=3))
+    ov=[(sum(HIT[a][i]>=80 for a,*_ in AREAS),i) for i in range(MN)]; W('Months with 3 or more areas under pressure: '+', '.join(f"{nm(i)} ({', '.join(a for a,*_ in AREAS if HIT[a][i]>=80)})" for c,i in ov if c>=3))
     # ---- people config for the page ----
     h,mi=map(int,pp['time'].split(':')[:2]); t12=f"{h%12 or 12}:{mi:02d}{'am' if h<12 else 'pm'}"; cm=next(i for i in reversed(range(len(md))) if md[i][0]<=str(td)); ce=md[cm+1][0][:4] if cm+1<len(md) else ''
     CF.append(dict(id=k,name=n,ini=''.join(w[0] for w in pp['full'].split())[:3].upper(),d=nice(pp['date']),t=t12,pl=pp['place'],b=[by,bm-1,bd],st=f'{NK[o.nk]}, part {int(mv/(10/3))%4+1}',ch=f'{CH[md[cm][1]]}, {md[cm][0][:4]} to {ce}'))
     # ---- draft ----
     td_=lambda x:'TODO: '+x; hl=lambda h_:LORD[(o.lag+h_-1)%12]; IN=lambda p:'In '+HN[o.H[p]-1]
     def row(p,role): return [p,role,IN(p),td_(f'one or two sentences on what {p} does here'),td_('two to four words, such as Strong, needs care')]
-    DR['YR'][k]=[td_(f'2 to 4 words for {Y0+y}') for y in range(5)]
-    DR['STORY'][k]=[[td_(f'title, {nm(q*3)} to {nm(q*3+2)}, scores {[round(st.mean(M[i][x] for i in range(q*3,q*3+3))) for x in range(5)]}'),td_('what it feels like, with real dates'),td_('do this'),td_('go easy on')] for q in range(20)]
-    ph=[x for i,x in enumerate(ad) if x[0]<f'{Y0+5}' and (i+1==len(ad) or ad[i+1][0]>str(td))]
-    DR['BIO'][k]=dict(full=pp['full'],born=f"{nice(pp['date'])}, {t12}, {pp['place']}",lead=td_('the five years in one or two short sentences'),big=[['Rising sign',SG[o.lag],td_('How you meet the world: ...')],['Moon sign',SG[o.ms],td_('How you feel: ...')],['Sun sign',SG[o.z['Sun']],td_('What drives you: ...')]],rashi=td_('main chart in two or three sentences'),nav=td_('inner chart in two or three sentences'),
+    DR['YR'][k]=[td_(f'2 to 4 words for {Y0+y}') for y in range(YN)]
+    sg=3 if YN<=7 else 6 # quarters, or half-years on long timelines
+    DR['STORY'][k]=[[td_(f'title, {nm(q*sg)} to {nm(q*sg+sg-1)}, scores {[round(st.mean(M[i][x] for i in range(q*sg,q*sg+sg))) for x in range(5)]}'),td_('what it feels like, with real dates'),td_('do this'),td_('go easy on')] for q in range(MN//sg)]
+    ph=[x for i,x in enumerate(ad) if x[0]<f'{Y0+YN}' and (i+1==len(ad) or ad[i+1][0]>str(td))]
+    DR['BIO'][k]=dict(full=pp['full'],born=f"{nice(pp['date'])}, {t12}, {pp['place']}",lead=td_(f'{PER} in one or two short sentences'),big=[['Rising sign',SG[o.lag],td_('How you meet the world: ...')],['Moon sign',SG[o.ms],td_('How you feel: ...')],['Sun sign',SG[o.z['Sun']],td_('What drives you: ...')]],rashi=td_('main chart in two or three sentences'),nav=td_('inner chart in two or three sentences'),
       sens='This inner chart changes if the real birth time was '+word(e2_,l2)+('. The main chart would not.' if min(e1 or 99,l1 or 99)>max(e2_ or 0,l2 or 0) else '.'),
       car=[row(hl(10),'Rules your career'),row(*(('Saturn','Effort and staying power') if hl(10)!='Saturn' else ('Mercury','Skill and speech'))),row(*(('Sun','Authority') if hl(10)!='Sun' else ('Mars','Drive')))],
       wea=[row(hl(2),'Rules savings'),row(*((hl(11),'Rules income and gains') if hl(11)!=hl(2) else ('Venus','Comfort and spending'))),row(*(('Jupiter','Growth and wealth') if 'Jupiter' not in(hl(2),hl(11)) else ('Moon','Flow of cash')))],
       ph=[[('Until '+nice(ph[1][0]) if not i and len(ph)>1 else f"{nice(x[0])} to {nice(ph[i+1][0])}" if i+1<len(ph) else 'From '+nice(x[0])),td_(f'{x[1]} chapter, {x[2]} phase, in plain words'),td_('what it brings')] for i,x in enumerate(ph)],now=td_(f'You are in a chapter ruled by {now[1]}, inside a smaller phase ruled by {now[2]}, which ends on ...'))
     for key,a,tail in(('CAREER','career',dict(fit=[td_('kind of work')]*4,how=td_('how to play it'))),('WEALTH','money',dict(wind=td_('unexpected money, from area 8 and 11'),rem=[td_('simple habit or remedy')]*4))):
-      q=SET1[0].index(a); DR[key][k]=dict(sum=td_(f"best windows from: {', '.join(map(nm,TOP[a][0]))}; careful: {', '.join(map(nm,TOP[a][1]))}"),y=[[td_(f'title for {Y0+y}'),td_(f'body, monthly {a} scores {[M[i][q] for i in range(y*12,y*12+12)]}'),td_('best months'),td_('watch')] for y in range(5)],**tail)
+      q=SET1[0].index(a); DR[key][k]=dict(sum=td_(f"best windows from: {', '.join(map(nm,TOP[a][0]))}; careful: {', '.join(map(nm,TOP[a][1]))}"),y=[[td_(f'title for {Y0+y}'),td_(f'body, monthly {a} scores {[M[i][q] for i in range(y*12,y*12+12)]}'),td_('best months'),td_('watch')] for y in range(YN)],**tail)
     DR['LIFE'][k]=[['Health',td_('body areas by tradition, careful months, strong months')],['Love and family',td_('gentle months, warm months')],[td_('a theme special to this chart'),td_('text')],['Inner life',td_('Sade Sati or other inner theme')]]
     gl=hl(1); DR['GUIDE'][k]=dict(wear=f"Tradition says to wear {gl}'s stone for the first time on a {dict(Sun='Sunday',Moon='Monday',Mars='Tuesday',Mercury='Wednesday',Jupiter='Thursday',Venus='Friday',Saturn='Saturday')[gl]}.",gem=[[td_('stone, see references/interpretation.md'),'Your main stone',td_('why')],[td_('stone'),'Optional',td_('why')],['Usually avoided',td_('stones'),td_('why')]],man=[[td_('mantra'),td_('for which planet and why, and the weekday')]]*3,act=[td_('dated action')]*6)
     DR['LCH'][k]=[[max(by,int(x[0][:4])),int(md[i+1][0][:4]),CH[x[1]],td_(f'{x[1]} chapter, {x[0]} to {md[i+1][0]}')] for i,x in enumerate(md[:-1]) if md[i+1][0]>pp['date'] and int(x[0][:4])<by+90]
@@ -365,16 +374,16 @@ def main(cfgf,outd):
     W('Links: '+'; '.join(cl)); 
     for x,y,X,Yy in((b,a,ppl[1]['name'],ppl[0]['name']),(a,b,ppl[0]['name'],ppl[1]['name'])): W(f"{X}'s planets in {Yy}'s areas: "+', '.join(f"{p} in {(x.z[p]-y.lag)%12+1} {HN[(x.z[p]-y.lag)%12]}" for p in SEV+['Rahu','Ketu']))
     A_,B_=MM['a'],MM['m']; W('\n| Month | '+ppl[0]['name']+' | '+ppl[1]['name']+' | joint |\n|---|---|---|---|'); jn=[]
-    for i in range(60): x,y=st.mean(A_[i]),st.mean(B_[i]); jn.append((x+y)/2); W(f'| {nm(i)} | {x:.0f} | {y:.0f} | {(x+y)/2:.0f} |')
-    z=sorted(range(60),key=lambda i:-jn[i]); lo=[i for i in range(60) if st.mean(A_[i])<42]; lm=[i for i in range(60) if st.mean(B_[i])<42]
-    W(f"\nBest joint: {', '.join(map(nm,z[:6]))}. Lowest joint: {', '.join(map(nm,z[-6:]))}. When {ppl[0]['name']} is low, {ppl[1]['name']} is higher in {sum(st.mean(B_[i])>st.mean(A_[i]) for i in lo)} of {len(lo)} months. The other way round: {sum(st.mean(A_[i])>st.mean(B_[i]) for i in lm)} of {len(lm)}.")
+    for i in range(MN): x,y=st.mean(A_[i]),st.mean(B_[i]); jn.append((x+y)/2); W(f'| {nm(i)} | {x:.0f} | {y:.0f} | {(x+y)/2:.0f} |')
+    z=sorted(range(MN),key=lambda i:-jn[i]); lo=[i for i in range(MN) if st.mean(A_[i])<42]; lm=[i for i in range(MN) if st.mean(B_[i])<42]
+    W(f"\nBest joint: {', '.join(map(nm,z[:max(3,min(6,MN//8))]))}. Lowest joint: {', '.join(map(nm,z[-max(3,min(6,MN//8)):]))}. When {ppl[0]['name']} is low, {ppl[1]['name']} is higher in {sum(st.mean(B_[i])>st.mean(A_[i]) for i in lo)} of {len(lo)} months. The other way round: {sum(st.mean(A_[i])>st.mean(B_[i]) for i in lm)} of {len(lm)}.")
     t=lambda x:'TODO: '+x
-    DR['YR']['t']=[t(f'2 to 4 words for {Y0+y} as a couple') for y in range(5)]
+    DR['YR']['t']=[t(f'2 to 4 words for {Y0+y} as a couple') for y in range(YN)]
     DR['TOG']=dict(title=t('one sentence on how the two timelines fit, only if the facts show it'),head=t(f'verdict on {tot:g} of 36'),fate=dict(title=t('their story in 3 to 6 words'),text=t('three or four sentences on their shared path'),hold=t('what holds you together, 3 to 6 words'),work=t('what to work on, 3 to 6 words')),match=[[t('title'),t('text from Links'),3]]*6,koota=[[x[0],x[1],x[2],t(f'{x[3]}, one sentence')] for x in K],guna=t('what this score is and is not'),mars=t('Mangal, calmly'),toA=[[t('area'),t(f"what {ppl[1]['name']} changes for {ppl[0]['name']}, written to {ppl[0]['name']} as you")]]*4,toM=[[t('area'),t(f"what {ppl[0]['name']} changes for {ppl[1]['name']}, written to {ppl[1]['name']} as you")]]*4,both=[t('what they create together')]*4,
-      key=[[t('dates in words'),t('title'),t('what happens'),t('best move'),'turn','first month index 0 to 59','last month index']]*8,plan=[t('habit')]*6)
+      key=[[t('dates in words'),t('title'),t('what happens'),t('best move'),'turn',f'first month index 0 to {MN-1}','last month index']]*8,plan=[t('habit')]*6)
   pl={}
   for p in cfg.get('places',[])+[dict(name=p['place'].split(',')[0],lat=p['lat'],lon=p['lon']) for p in ppl]: pl.setdefault(''.join(ch for ch in p['name'].lower() if ch.isalnum()),[p['name'],p['lat'],p['lon']])
-  json.dump(dict(cfg=dict(y0=Y0,couple=couple,people=CF,places=pl,title=cfg.get('title') or ('Our five year sky' if len(ppl)>1 else f"{ppl[0]['name']}'s five year sky")),data=OUT),open(outd+'/data.json','w'),separators=(',',':'))
+  json.dump(dict(cfg=dict(y0=Y0,n=YN,couple=couple,people=CF,places=pl,title=cfg.get('title') or ('Our' if len(ppl)>1 else f"{ppl[0]['name']}'s")+f' sky, {PER}'),data=OUT),open(outd+'/data.json','w'),separators=(',',':'))
   json.dump(DR,open(outd+'/content.draft.json','w'),indent=1,ensure_ascii=False); open(outd+'/facts.md','w').write('\n'.join(FA)); print('wrote',outd,'facts.md, data.json, content.draft.json')
 if __name__=='__main__':
   if len(sys.argv)!=3: sys.exit(__doc__)

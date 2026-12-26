@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/cover.png" alt="Vedic Astrologer: birth details in, an honest five-year chart out. A Hindu Vedic astrology skill for AI agents" width="960">
+  <img src=".github/cover.png" alt="Vedic Astrologer: birth details in, an honest timeline out. A Hindu Vedic astrology skill for AI agents" width="960">
 </p>
 
 <p align="center">
   <img alt="Hindu Vedic, Lahiri sidereal" src="https://img.shields.io/badge/Hindu%20Vedic-Lahiri%20sidereal-FF8A66?style=for-the-badge">
-  <img alt="Five-year timeline" src="https://img.shields.io/badge/Timeline-5%20years-6E5BD6?style=for-the-badge">
+  <img alt="Timeline from 1 to 10 years" src="https://img.shields.io/badge/Timeline-1%20to%2010%20years-6E5BD6?style=for-the-badge">
   <img alt="One person, couples and families" src="https://img.shields.io/badge/For-1%20person%20%C2%B7%20couples%20%C2%B7%20families-2F81C7?style=for-the-badge">
   <img alt="HTML, interactive" src="https://img.shields.io/badge/HTML-interactive-E34F26?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="Swiss Ephemeris" src="https://img.shields.io/badge/Positions-Swiss%20Ephemeris-0B7285?style=for-the-badge">
@@ -32,7 +32,7 @@
 
 <h3 align="center">Calculated first. Written plainly. Hard months included.</h3>
 
-**Vedic Astrologer** is an AI-agent skill that turns a birth date, time and place into one interactive web page: birth chart, five-year timeline, risks and remedies, career, money, good dates and, for couples, a marriage match. An engine does the maths. The agent explains the result in simple words and may not add anything the engine did not calculate.
+**Vedic Astrologer** is an AI-agent skill that turns a birth date, time and place into one interactive web page: birth chart, month-by-month timeline, risks and remedies, career, money, good dates and, for couples, a marriage match. An engine does the maths. The agent explains the result in simple words and may not add anything the engine did not calculate.
 
 <img alt="Important" src="https://img.shields.io/badge/IMPORTANT-Read%20this%20first-8250DF?style=for-the-badge">
 
@@ -104,6 +104,7 @@ In the Claude app, download `vedic-astrologer.skill` from the [latest release](h
 | --- | --- |
 | _"Do a Vedic astrology dashboard for me. Born 3 March 1992, 9:15pm, Leeds. I live in London."_ | One tab with ten pages, plus good dates |
 | _"We're thinking of getting married. Can you match our kundlis and do a five-year forecast?"_ | A tab each, a Together tab and the score out of 36 |
+| _"Same again, but for the next ten years."_ or _"up to 2034"_ | A longer timeline: 1 to 10 years, five if you don't say |
 | _"Make charts for me, my mum and my brother."_ | A tab each, no marriage score |
 | _"My friend was born 04/05/1985 and doesn't know the time."_ | Questions, not a guess |
 
@@ -116,6 +117,8 @@ python3 scripts/claims.py out/data.json content.json # dated claims against the 
 python3 scripts/check.py out/index.html             # every page at four screen sizes
 ```
 
+Set the length in `people.json` with `"years": 10` or `"end_year": 2034`. The limit is ten years. Leave both out for five.
+
 ## 🔭 What you get
 
 These pictures use made-up people. Open [the sample page](examples/couple.html) in a browser to try it.
@@ -123,14 +126,14 @@ These pictures use made-up people. Open [the sample page](examples/couple.html) 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/previews/today.webp" alt="Today page with the live sky wheel, golden window and schedule" width="100%"><br><b>Today</b><br>Live sky over the birth chart, best hours, Rahu Kaal, panchang, tasks, water, mood and habits.</td>
-<td width="50%" valign="top"><img src="docs/previews/risks.webp" alt="Risks page with a five-year risk map" width="100%"><br><b>Risks</b><br>Seven areas over 60 months, why, how to protect yourself, the Hindu remedy and when to get help.</td>
+<td width="50%" valign="top"><img src="docs/previews/risks.webp" alt="Risks page with the hardest stretches first" width="100%"><br><b>Risks</b><br>Seven areas month by month, why, how to protect yourself, the Hindu remedy and when to get help.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/previews/chart.webp" alt="Birth chart page with Rashi and Navamsa charts" width="100%"><br><b>Birth chart</b><br>Rashi and Navamsa in the North Indian style, planets, strengths, life chapters.</td>
 <td width="50%" valign="top"><img src="docs/previews/match.webp" alt="Together page with the marriage score out of 36" width="100%"><br><b>Together</b><br>Guna Milan with all eight factors, how the charts affect each other, key periods and a plan.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/previews/timeline.webp" alt="Five-year timeline for a couple with both charts on one wheel" width="100%"><br><b>Timeline</b><br>Drag through 60 months and watch the planets move over the birth chart.</td>
+<td width="50%" valign="top"><img src="docs/previews/timeline.webp" alt="Five-year timeline for a couple with both charts on one wheel" width="100%"><br><b>Timeline</b><br>Drag through every month and watch the planets move over the birth chart.</td>
 <td width="50%" valign="top"><img src="docs/previews/dates.webp" alt="Dates page listing wedding dates with a warning about hard months close by" width="100%"><br><b>Dates</b><br>Good days for a goal, including weddings, with a warning when hard months are close.</td>
 </tr>
 <tr>
@@ -149,7 +152,7 @@ Also: **Career**, **Money**, **Life**, **Guidance** (stones, mantras, actions) a
 | Step | What happens |
 | --- | --- |
 | **1. Positions** | Nine grahas and the rising sign, sidereal Lahiri, whole-sign houses, plus the Navamsa |
-| **2. Scores** | For each day: Vimshottari dasha to the third level, transits from the Moon, Ashtakavarga, Vedic aspects, Sade Sati and the daily star. 50 is that person's own five-year average |
+| **2. Scores** | For each day: Vimshottari dasha to the third level, transits from the Moon, Ashtakavarga, Vedic aspects, Sade Sati and the daily star. 50 is that person's own average over the first five years, so a month scores the same however long the timeline is |
 | **3. Risk windows** | 100 reruns with the birth time and rule weights shaken. A window has to survive most of them, or score as severe |
 | **4. Facts file** | Everything the agent may say, with tables. Nothing else is allowed on the page |
 | **5. Writing** | The agent explains the facts in plain words, following [`SKILL.md`](SKILL.md) |
@@ -169,7 +172,7 @@ Also: **Career**, **Money**, **Life**, **Guidance** (stones, mantras, actions) a
 
 | Test, December 2026 | Result |
 | --- | --- |
-| Regression script, 33 checks: one person, a couple, a mother and daughter, a family of four | All pass |
+| Regression script, 55 checks: one person, a couple, a mother and daughter, a family of four, and timelines of 1, 7 and 10 years | All pass |
 | Agent test cases, 20 checks across 3 requests, with the skill | 20 of 20 |
 | The same requests without the skill | 20 of 20 |
 
