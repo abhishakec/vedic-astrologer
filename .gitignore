@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# birth details are private: keep real people's files out of the repo
+/out/
+/people*.json
+/content*.json

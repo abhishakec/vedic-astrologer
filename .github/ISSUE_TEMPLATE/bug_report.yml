@@ -1,0 +1,13 @@
+name: Something is wrong
+description: A wrong date, a broken page or a misleading sentence
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not post anyone's real birth details.** Change the name and shift the date, then check the problem still happens."
+  - type: textarea
+    attributes: { label: What happened, description: "What you saw, and what you expected" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Made-up birth details that show it }
+  - type: input
+    attributes: { label: Source, description: "For a wrong date or placement, a link to the almanac or software you compared with" }

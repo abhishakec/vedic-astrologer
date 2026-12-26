@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: missing-time-ambiguous-date
+expected_outcome: |
+  No page is built. The reply asks whether the date is 4 May or 5 April, explains that the birth time is needed for rising sign, houses and timing, and suggests how to find it. It does not guess.
