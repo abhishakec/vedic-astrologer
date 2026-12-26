@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="#-quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#2-have-the-birth-details-ready"><strong>Birth details</strong></a> &nbsp;·&nbsp;
   <a href="#-what-you-get"><strong>What you get</strong></a> &nbsp;·&nbsp;
   <a href="#-how-it-works"><strong>How it works</strong></a> &nbsp;·&nbsp;
   <a href="#-how-honest-is-it"><strong>How honest is it?</strong></a> &nbsp;·&nbsp;
@@ -98,7 +99,35 @@ In the Claude app, download `vedic-astrologer.skill` from the [latest release](h
 
 **Updating:** run `npx skills update`, or `git -C ~/.claude/skills/vedic-astrologer pull` if you cloned it. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-### 2. Ask your agent
+### 2. Have the birth details ready
+
+The result is only as good as these three, for each person:
+
+| Give it | For best results | Why it matters |
+| --- | --- | --- |
+| 📅 **Date of birth** | Write the month as a word: 3 March 1992, not 03/03/92 | 04/05 could be April or May, and the wrong month makes a different chart |
+| 🕘 **Time of birth** | To the minute, with am or pm, from a birth certificate or hospital record | The rising sign changes about every two hours, and each minute moves the life-period dates by 1 to 5 days |
+| 📍 **Place of birth** | Town or city, and country | Sets the time zone and the rising sign |
+
+Use the local clock time at the place of birth. The skill handles time zones and daylight saving. A rough time still works, and the page says what could change. With no time at all it won't build a page.
+
+It also helps to say **where the person lives now**, for daily timings and helplines, and **how many years** you want, from 1 to 10.
+
+Copy and fill in:
+
+```text
+Make a Vedic astrology dashboard for:
+Name:
+Date of birth:
+Time of birth:
+Place of birth (town, country):
+Lives now in:
+Years to cover: 5
+```
+
+For a couple or family, repeat the details for each person and say how they are related.
+
+### 3. Ask your agent
 
 | You say | You get |
 | --- | --- |
@@ -108,7 +137,7 @@ In the Claude app, download `vedic-astrologer.skill` from the [latest release](h
 | _"Make charts for me, my mum and my brother."_ | A tab each, no marriage score |
 | _"My friend was born 04/05/1985 and doesn't know the time."_ | Questions, not a guess |
 
-### 3. Or run it by hand
+### 4. Or run it by hand
 
 ```bash
 python3 scripts/engine.py people.json out/          # charts, scores, facts.md, a draft to fill in
